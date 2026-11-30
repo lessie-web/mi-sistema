@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi sistema · tachar días</title>
+<meta name="theme-color" content="#FF148A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi sistema">
+<!-- Favicon SVG inline: fondo blanco sólido, borde rosa pastel y check rosa candy -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect x='14' y='14' width='484' height='484' rx='112' fill='%23FFFFFF' stroke='%23FFD6EB' stroke-width='20'/%3E%3Cpath d='M146 266 L224 344 L370 180' fill='none' stroke='%23FF66B8' stroke-width='54' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Paleta Modo Claro (rosa vivo) */
+  :root {
+    --bg: #FFF5FA;
+    --card: #FFFFFF;
+    --ink: #2A1020;
+    --muted: #7A5468;
+    --line: #F7C2E0;
+    --blue: #FF148A;
+    --blue-soft: #FFD6EC;
+    --orange: #8B3DFF;
+    --orange-soft: #EFE5FF;
+    --done: #FF148A;
+    --done-ink: #FFFFFF;
+    --off: #FDEAF4;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Paleta Modo Oscuro automática del sistema (rosa candy) */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #180B13;
+      --card: #24111D;
+      --ink: #FCEBF4;
+      --muted: #CFA6BC;
+      --line: #4A2239;
+      --blue: #FF66B8;
+      --blue-soft: #4D1836;
+      --orange: #C29BFF;
+      --orange-soft: #352154;
+      --done: #FF66B8;
+      --done-ink: #180B13;
+      --off: #351929;
+      color-scheme: dark;
+    }
+  }
+
+  /* Paleta Modo Oscuro forzada manualmente (rosa candy) */
+  :root[data-theme="dark"] {
+    --bg: #180B13;
+    --card: #24111D;
+    --ink: #FCEBF4;
+    --muted: #CFA6BC;
+    --line: #4A2239;
+    --blue: #FF66B8;
+    --blue-soft: #4D1836;
+    --orange: #C29BFF;
+    --orange-soft: #352154;
+    --done: #FF66B8;
+    --done-ink: #180B13;
+    --off: #351929;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 16px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Encabezado */
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .app-icon {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    display: inline-flex;
+    box-shadow: 0 3px 10px rgba(255, 20, 138, 0.16);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--blue);
+  }
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 6px 0 0;
+  }
+
+  .theme-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.2s ease;
+  }
+
+  .theme-btn:active { transform: scale(0.94); }
+
+  /* Tarjetas */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* Navegador semanal */
+  .weekbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .weekbar button {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease;
+  }
+
+  .weekbar button:active:not(:disabled) { transform: scale(0.94); }
+  .weekbar button:disabled { opacity: 0.35; cursor: default; }
+
+  .weektitle { text-align: center; }
+  .weektitle strong { display: block; font-size: 16px; font-weight: 700; }
+  .weektitle span { font-size: 13px; color: var(--muted); }
+
+  /* Tira de 7 días */
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .day {
+    min-height: 62px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    font: inherit;
+    padding: 4px 0;
+    transition: transform 0.1s ease, background-color 0.15s ease;
+  }
+
+  .day:active:not(:disabled) { transform: scale(0.95); }
+  .day small { font-size: 12px; color: var(--muted); }
+  .day b { font-size: 17px; font-weight: 700; }
+  .day .dot { width: 8px; height: 8px; border-radius: 4px; background: transparent; }
+  .day.counts .dot { background: var(--blue); }
+  .day.full { background: var(--done); border-color: var(--done); color: var(--done-ink); }
+  .day.full small { color: var(--done-ink); }
+  .day.full .dot { background: var(--done-ink); }
+  .day.sel { outline: 3px solid var(--orange); outline-offset: 1px; }
+  .day.free {
+    background: repeating-linear-gradient(45deg, var(--orange-soft) 0 5px, transparent 5px 10px);
+    border-color: var(--orange-soft);
+  }
+  .day.free b, .day.free small { color: var(--orange); }
+  .day:disabled {
+    background: var(--off);
+    color: var(--muted);
+    cursor: default;
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+
+  .progress {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .progress strong { color: var(--ink); font-weight: 700; }
+
+  /* Tarjeta del día */
+  .dayhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .status {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--off);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .status.counts { background: var(--blue-soft); color: var(--blue); }
+  .status.full { background: var(--done); color: var(--done-ink); }
+  .status.free { background: var(--orange-soft); color: var(--orange); }
+
+  .freebox {
+    margin: 6px 0 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--orange-soft);
+    color: var(--ink);
+    font-size: 15px;
+  }
+
+  /* Bloques del día */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+  }
+
+  .item:active { transform: scale(0.99); }
+
+  .item .box {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .item .box svg {
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .item .txt { flex-grow: 1; display: flex; flex-direction: column; }
+  .item .txt span { font-weight: 500; }
+  .item .txt small { color: var(--muted); font-size: 13px; }
+  .item .time { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+  .item.focus .box { border-color: var(--blue); }
+  .item.body .box { border-color: var(--orange); }
+
+  .item[aria-pressed="true"] {
+    background: var(--blue-soft);
+    border-color: transparent;
+  }
+
+  .item.body[aria-pressed="true"] { background: var(--orange-soft); }
+
+  .item[aria-pressed="true"] .box {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .item.body[aria-pressed="true"] .box {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .item[aria-pressed="true"] .box svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .item[aria-pressed="true"] .txt span {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  /* 3 cosas que sí hice */
+  .wins { display: flex; flex-direction: column; gap: 8px; }
+  .wins label { font-size: 13px; color: var(--muted); margin-top: -6px; }
+  .wins input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .wins input:focus { border-color: var(--blue); }
+
+  /* Estadísticas */
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar {
+    display: grid;
+    grid-template-columns: 132px 1fr 64px;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .bar.big {
+    grid-template-columns: 120px 1fr 104px;
+    font-weight: 700;
+    font-size: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bt {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--off);
+    overflow: hidden;
+  }
+  .bar.big .bt { height: 14px; border-radius: 7px; }
+  .bf {
+    display: block;
+    height: 100%;
+    background: var(--blue);
+    border-radius: 5px;
+    transition: width 0.25s ease;
+  }
+  .bp { text-align: right; color: var(--muted); white-space: nowrap; }
+  .bar.big .bp { color: var(--ink); }
+
+  /* Calendario (Mapa de calor) */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--done-ink);
+    font-weight: 500;
+  }
+
+  .hmwrap { overflow-x: auto; padding: 2px 2px 8px; }
+  .hm { display: flex; gap: 4px; width: max-content; }
+  .hcol { display: flex; flex-direction: column; gap: 4px; }
+  .hmon {
+    height: 18px;
+    width: 30px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .hc {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 0;
+    padding: 0;
+    background: var(--off);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .hc.l1 {
+    background: var(--blue-soft);
+    color: var(--blue);
+    box-shadow: inset 0 0 0 2px var(--blue);
+  }
+  .hc.l2 {
+    background: var(--blue);
+    color: var(--done-ink);
+    font-weight: 700;
+  }
+  .hc.free {
+    background: repeating-linear-gradient(45deg, var(--orange-soft) 0 4px, transparent 4px 8px);
+    color: var(--orange);
+  }
+  .hc.fut { opacity: 0.45; }
+  .hc.pre { background: transparent; color: transparent; cursor: default; }
+  .hc.na { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+  .hc.now { outline: 2px solid var(--orange); outline-offset: 1px; }
+  .hc.mini { width: 14px; height: 14px; border-radius: 4px; display: inline-block; cursor: default; }
+  .hnames span:not(.hmon) {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-left: 4px;
+  }
+
+  /* Resumen de semanas */
+  .overview { display: flex; flex-direction: column; gap: 8px; }
+  .orow {
+    display: grid;
+    grid-template-columns: 60px repeat(7, minmax(0, 1fr)) 42px;
+    gap: 5px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .orow .lbl { color: var(--muted); }
+  .orow .c { height: 22px; border-radius: 6px; background: var(--off); }
+  .orow .c.counts { background: var(--blue-soft); border: 2px solid var(--blue); }
+  .orow .c.full { background: var(--done); }
+  .orow .c.na { background: transparent; border: 1px dashed var(--line); }
+  .orow .c.free, .freei {
+    background: repeating-linear-gradient(45deg, var(--orange-soft) 0 4px, transparent 4px 8px);
+    border: 1px solid var(--orange-soft);
+  }
+  .orow .n { text-align: right; color: var(--muted); }
+  .orow .n.ok { color: var(--blue); font-weight: 700; }
+
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+
+  /* Pie de página */
+  .note { font-size: 13px; color: var(--muted); text-align: center; margin: 4px 0 0; }
+  .save { font-size: 12px; color: var(--muted); text-align: right; min-height: 18px; }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <!-- 1. Encabezado -->
+  <header>
+    <div class="head-row">
+      <div>
+        <div class="brand-row">
+          <span class="app-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14" y="14" width="484" height="484" rx="112" fill="#FFFFFF" stroke="#FFD6EB" stroke-width="20"/>
+              <path d="M146 266 L224 344 L370 180" fill="none" stroke="#FF66B8" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <h1>Mi sistema</h1>
+        </div>
+        <p class="sub">Toca cada bloque cuando lo termines. Un día <strong>cuenta</strong> con un solo bloque de tesis (o el curso el sábado). Los domingos son libres.</p>
+      </div>
+      <button id="themeToggle" class="theme-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema"></button>
+    </div>
+  </header>
+
+  <!-- 2. Tarjeta Semana -->
+  <section class="card" aria-label="Semana">
+    <div class="weekbar">
+      <button id="prevW" type="button" aria-label="Semana anterior">‹</button>
+      <div class="weektitle">
+        <strong id="wTitle"></strong>
+        <span id="wSub"></span>
+      </div>
+      <button id="nextW" type="button" aria-label="Semana siguiente">›</button>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="progress">
+      <span id="wCount"></span>
+      <span id="wDose"></span>
+    </div>
+  </section>
+
+  <!-- 3. Tarjeta Día -->
+  <section class="card" aria-label="Día">
+    <div class="dayhead">
+      <h2 id="dTitle" style="margin:0"></h2>
+      <span class="status" id="dStatus"></span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- 4. Tarjeta 3 cosas que sí hice -->
+  <section class="card wins" aria-label="Lo que sí hice" id="winsCard">
+    <h2>3 cosas que sí hice</h2>
+    <label for="w0">Pequeñas también cuentan</label>
+    <input id="w0" maxlength="120" placeholder="1." autocomplete="off">
+    <input id="w1" maxlength="120" placeholder="2." aria-label="Cosa 2" autocomplete="off">
+    <input id="w2" maxlength="120" placeholder="3." aria-label="Cosa 3" autocomplete="off">
+  </section>
+
+  <!-- 5. Tarjeta Estadísticas -->
+  <section class="card" aria-label="Estadísticas">
+    <h2 id="statTitle">Estadísticas</h2>
+    <p class="sub" id="statSub" style="margin:-6px 0 12px"></p>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <!-- 6. Tarjeta Calendario (Mapa de calor) -->
+  <section class="card" aria-label="Calendario">
+    <h2>Calendario</h2>
+    <div class="chips" id="hmChips"></div>
+    <div class="hmwrap" id="hmWrap">
+      <div class="hm" id="hm"></div>
+    </div>
+    <div class="legend" id="hmLegend"></div>
+  </section>
+
+  <!-- 7. Tarjeta Tus semanas -->
+  <section class="card" aria-label="Resumen">
+    <h2>Tus semanas</h2>
+    <div class="overview" id="overview"></div>
+    <div class="legend">
+      <span><i style="background:var(--off)"></i>Pendiente</span>
+      <span><i style="background:var(--blue-soft);border:2px solid var(--blue)"></i>Cuenta</span>
+      <span><i style="background:var(--done)"></i>Completo</span>
+      <span><i class="freei"></i>Domingo libre</span>
+    </div>
+  </section>
+
+  <!-- 8. Pie e indicador de guardado -->
+  <p class="note">¿Fallaste un día? Vuelves mañana, sin culpa. Ser constante es volver.</p>
+  <div class="save" id="save"></div>
+</main>
+
+<!-- Script principal 100% síncrono e independiente para garantizar renderizado inmediato -->
+<script>
+(function () {
+  /* =========================================================================
+     1. CONFIGURACIÓN DE FECHAS Y CONSTANTES
+     ========================================================================= */
+  var START = new Date(2026, 10, 23); // Lunes 23 de noviembre de 2026
+  var FIRST = new Date(2026, 10, 28); // Sábado 28 de noviembre de 2026
+  var LS_KEY = 'mi-sistema-tdah-v2';
+  var LS_THEME = 'mi-sistema-theme';
+
+  var DAYN = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  var MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  var MSHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+  var WEEKDAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var WEEKNAMES = ['Despegue', 'Arranque suave', 'Tomar ritmo', 'Casi completo', 'Horario completo'];
+
+  var CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--done-ink)"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var SUN_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var MOON_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  var STAT_ITEMS = [
+    { id: 't1', label: 'Tesis · bloque 1' },
+    { id: 't2', label: 'Tesis · bloque 2' },
+    { id: 't3', label: 'Tesis · bloque 3' },
+    { id: 'curso', label: 'Curso / skill' },
+    { id: 'negocio', label: 'Lumen' },
+    { id: 'ejercicio', label: 'Ejercicio en casa' },
+    { id: 'manana', label: 'Mañana + luz' },
+    { id: 'sinsiesta', label: 'Sin siesta' },
+    { id: 'ritual', label: 'Ritual de cierre' },
+    { id: 'dormir', label: 'Dormir' }
+  ];
+
+  var HM_CHIPS = [
+    { id: 'tesis', label: 'Tesis' },
+    { id: 'dias', label: 'Días que cuentan' },
+    { id: 'curso', label: 'Curso' },
+    { id: 'negocio', label: 'Lumen' },
+    { id: 'ejercicio', label: 'Ejercicio' },
+    { id: 'manana', label: 'Mañana' },
+    { id: 'ritual', label: 'Ritual' },
+    { id: 'dormir', label: 'Dormir' }
+  ];
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  /* =========================================================================
+     2. UTILIDADES DE FECHA Y FORMATO
+     ========================================================================= */
+  function stripTime(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function key(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function addDays(d, n) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+
+  function weekOf(d) {
+    var diff = Math.round((stripTime(d) - START) / 86400000);
+    return Math.floor(diff / 7) + 1;
+  }
+
+  function fmt(d) {
+    return d.getDate() + ' ' + MONTHS[d.getMonth()];
+  }
+
+  function weekName(w) {
+    return WEEKNAMES[w - 1] || 'Mantener';
+  }
+
+  function isSunday(d) {
+    return d.getDay() === 0;
+  }
+
+  function formatMins(totalMins) {
+    if (!totalMins || totalMins <= 0) return '0 min';
+    var h = Math.floor(totalMins / 60);
+    var m = totalMins % 60;
+    if (h === 0) return m + ' min';
+    return m === 0 ? (h + ' h') : (h + ' h ' + m);
+  }
+
+  /* =========================================================================
+     3. PROGRESIÓN SEMANAL Y BLOQUES
+     ========================================================================= */
+  function itemsFor(w, d) {
+    var sat = !!d && d.getDay() === 6;
+
+    // Semana 1: Despegue (sábado 28 nov)
+    if (w <= 1) {
+      return [
+        { id: 'manana', label: 'Abrir ventanas + luz natural', time: '12:00', kind: 'body' },
+        { id: 'sinsiesta', label: 'Pasar el día sin siesta', time: 'Tarde', kind: 'body' },
+        { id: 'dormir', label: 'Dormir antes de las 2:30', time: '2:30', kind: 'body' }
+      ];
+    }
+
+    // Semana 2: Arranque suave
+    if (w === 2) {
+      if (sat) {
+        return [
+          { id: 'manana', label: 'Abrir ventanas + luz natural', time: '11:00', kind: 'body' },
+          { id: 'curso', label: 'Curso / skill', detail: '2 h', time: 'Sin hora', kind: 'focus' },
+          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '23:00', kind: 'body' },
+          { id: 'dormir', label: 'Dormir', time: '1:30', kind: 'body' }
+        ];
+      }
+      return [
+        { id: 'manana', label: 'Abrir ventanas + luz natural', time: '11:00', kind: 'body' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '30 min', mins: 30, time: '12:00', kind: 'focus' },
+        { id: 'ejercicio', label: 'Ejercicio en casa', detail: '30 min', time: '18:00', kind: 'body' },
+        { id: 'negocio', label: 'Lumen', detail: '30 min', time: '20:00', kind: 'focus' },
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '23:00', kind: 'body' },
+        { id: 'dormir', label: 'Dormir', time: '1:30', kind: 'body' }
+      ];
+    }
+
+    // Semana 3: Tomar ritmo
+    if (w === 3) {
+      if (sat) {
+        return [
+          { id: 'manana', label: 'Mañana sin celular + luz', time: '10:00', kind: 'body' },
+          { id: 'curso', label: 'Curso / skill', detail: '3 h', time: 'Sin hora', kind: 'focus' },
+          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:30', kind: 'body' },
+          { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+        ];
+      }
+      return [
+        { id: 'manana', label: 'Mañana sin celular + luz', time: '10:00', kind: 'body' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '1 h 30', mins: 90, time: '10:30', kind: 'focus' },
+        { id: 't2', label: 'Tesis · bloque 2', detail: '1 h 30', mins: 90, time: '13:30', kind: 'focus' },
+        { id: 'ejercicio', label: 'Ejercicio en casa', detail: '30 min', time: '18:00', kind: 'body' },
+        { id: 'negocio', label: 'Lumen', detail: '1 h', time: '20:00', kind: 'focus' },
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:30', kind: 'body' },
+        { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+      ];
+    }
+
+    // Semana 4: Casi completo
+    if (w === 4) {
+      if (sat) {
+        return [
+          { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
+          { id: 'curso', label: 'Curso / skill', detail: '4 h', time: 'Sin hora', kind: 'focus' },
+          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+          { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+        ];
+      }
+      return [
+        { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus' },
+        { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus' },
+        { id: 't3', label: 'Tesis · bloque 3', detail: '1 h', mins: 60, time: '15:00', kind: 'focus' },
+        { id: 'ejercicio', label: 'Ejercicio en casa', detail: '45 min', time: '18:00', kind: 'body' },
+        { id: 'negocio', label: 'Lumen', detail: '1 h 30', time: '20:00', kind: 'focus' },
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+        { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+      ];
+    }
+
+    // Semana 5+: Horario completo / Mantener
+    if (sat) {
+      return [
+        { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
+        { id: 'curso', label: 'Curso / skill', detail: '4 h', time: 'Sin hora', kind: 'focus' },
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+        { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+      ];
+    }
+    return [
+      { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
+      { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus' },
+      { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus' },
+      { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus' },
+      { id: 'ejercicio', label: 'Ejercicio en casa', detail: '1 h', time: '18:00', kind: 'body' },
+      { id: 'negocio', label: 'Lumen', detail: '2 h', time: '20:00', kind: 'focus' },
+      { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+      { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+    ];
+  }
+
+  // Resumen seguro de dosis semanal (siempre protegido contra undefined)
+  function weekDoseSummary(w) {
+    if (w <= 1) return 'Despegue: luz natural + sueño · día libre de tesis';
+    var weekdayItems = itemsFor(w, new Date(2026, 10, 30)); // lunes
+    var satItems = itemsFor(w, new Date(2026, 11, 5));      // sábado
+    var tesisMins = 0;
+    var lumenDetail = '';
+    var ejDetail = '';
+    var cursoDetail = '';
+
+    for (var i = 0; i < weekdayItems.length; i++) {
+      var it = weekdayItems[i];
+      if (it.mins) tesisMins += it.mins;
+      if (it.id === 'negocio' && it.detail) lumenDetail = it.detail;
+      if (it.id === 'ejercicio' && it.detail) ejDetail = it.detail;
+    }
+    for (var j = 0; j < satItems.length; j++) {
+      if (satItems[j].id === 'curso' && satItems[j].detail) {
+        cursoDetail = satItems[j].detail;
+      }
+    }
+
+    var parts = [];
+    if (tesisMins > 0) parts.push('Tesis ' + formatMins(tesisMins) + ' (L–V)');
+    if (ejDetail) parts.push('Ej. ' + ejDetail);
+    if (lumenDetail) parts.push('Lumen ' + lumenDetail);
+    if (cursoDetail) parts.push('Sáb: Curso ' + cursoDetail);
+    return parts.join(' · ');
+  }
+
+  /* =========================================================================
+     4. ESTADO EN MEMORIA Y REGLAS DE CONTEO
+     ========================================================================= */
+  var state = { days: {}, theme: null };
+  var today = stripTime(new Date());
+  var sel = today < FIRST ? new Date(FIRST.getTime()) : new Date(today.getTime());
+  var viewWeek = weekOf(sel);
+  var hmAct = 'tesis';
+  var hmScrolled = false;
+  var saveTimer = null;
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.days) {
+          state.days = parsed.days;
+        }
+      }
+      var savedTheme = localStorage.getItem(LS_THEME);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        state.theme = savedTheme;
+      }
+    } catch (e) {}
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({ days: state.days }));
+      if (state.theme === 'light' || state.theme === 'dark') {
+        localStorage.setItem(LS_THEME, state.theme);
+      }
+    } catch (e) {}
+  }
+
+  function dayData(k) {
+    return state.days[k] || {};
+  }
+
+  function trackable(d) {
+    return d >= FIRST && !isSunday(d);
+  }
+
+  function thesisMinsDone(d) {
+    var dd = dayData(key(d));
+    var items = itemsFor(weekOf(d), d);
+    var total = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].mins && dd[items[i].id]) total += items[i].mins;
+    }
+    return total;
+  }
+
+  function thesisMinsPossible(d) {
+    var items = itemsFor(weekOf(d), d);
+    var total = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].mins) total += items[i].mins;
+    }
+    return total;
+  }
+
+  function level(d) {
+    if (!trackable(d)) return '';
+    var w = weekOf(d);
+    var dd = dayData(key(d));
+    var items = itemsFor(w, d);
+    var doneCount = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (dd[items[i].id]) doneCount++;
+    }
+    if (items.length > 0 && doneCount === items.length) return 'full';
+    if (w <= 1) return dd.manana ? 'counts' : '';
+    if (d.getDay() === 6) return dd.curso ? 'counts' : '';
+    if (dd.t1 || dd.t2 || dd.t3) return 'counts';
+    return '';
+  }
+
+  function weekStats(w) {
+    var ws = addDays(START, (w - 1) * 7);
+    var c = 0;
+    var possible = 0;
+    for (var i = 0; i < 6; i++) {
+      var d = addDays(ws, i);
+      if (trackable(d)) {
+        possible++;
+        if (level(d)) c++;
+      }
+    }
+    var goal = possible >= 6 ? 5 : Math.max(1, possible);
+    return { c: c, possible: possible, goal: goal };
+  }
+
+  /* =========================================================================
+     5. TEMA CLARO / OSCURO
+     ========================================================================= */
+  function isDarkActive() {
+    if (state.theme === 'dark') return true;
+    if (state.theme === 'light') return false;
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function applyTheme() {
+    var root = document.documentElement;
+    if (state.theme === 'dark' || state.theme === 'light') {
+      root.setAttribute('data-theme', state.theme);
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    var dark = isDarkActive();
+    var btn = $('themeToggle');
+    if (btn) {
+      btn.innerHTML = dark ? SUN_SVG : MOON_SVG;
+      btn.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      btn.title = dark ? 'Modo claro' : 'Modo oscuro';
+    }
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', dark ? '#180B13' : '#FF148A');
+    }
+  }
+
+  /* =========================================================================
+     6. RENDERIZADO DE TODA LA INTERFAZ
+     ========================================================================= */
+  function render() {
+    var ws = addDays(START, (viewWeek - 1) * 7);
+    $('wTitle').textContent = 'Semana ' + viewWeek + ' · ' + weekName(viewWeek);
+    $('wSub').textContent = fmt(viewWeek === 1 ? FIRST : ws) + ' – ' + fmt(addDays(ws, 6));
+    $('prevW').disabled = viewWeek <= 1;
+
+    // Tira de días
+    var daysEl = $('days');
+    daysEl.textContent = '';
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(ws, i);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day';
+      var lv = level(d);
+      if (lv) b.classList.add(lv);
+      if (key(d) === key(sel)) b.classList.add('sel');
+      if (isSunday(d)) {
+        b.classList.add('free');
+      } else if (d < FIRST) {
+        b.disabled = true;
+      }
+      b.innerHTML =
+        '<small>' + DAYN[i] + '</small>' +
+        '<b>' + d.getDate() + '</b>' +
+        (isSunday(d) ? '<small>libre</small>' : '<span class="dot"></span>');
+      b.setAttribute(
+        'aria-label',
+        WEEKDAYS[d.getDay()] + ' ' + fmt(d) + (isSunday(d) ? ', libre' : (lv === 'full' ? ', completo' : (lv === 'counts' ? ', cuenta' : '')))
+      );
+      b.addEventListener('click', (function (targetDate) {
+        return function () {
+          sel = targetDate;
+          render();
+        };
+      })(d));
+      daysEl.appendChild(b);
+    }
+
+    var st0 = weekStats(viewWeek);
+    $('wCount').innerHTML = 'Días que cuentan: <strong>' + st0.c + ' de ' + st0.possible + '</strong> · meta ' + st0.goal;
+    $('wDose').textContent = weekDoseSummary(viewWeek);
+
+    // Tarjeta del día seleccionado
+    var k = key(sel);
+    var dd = dayData(k);
+    var stEl = $('dStatus');
+    var listEl = $('list');
+    $('dTitle').textContent = (k === key(today) ? 'Hoy, ' : '') + WEEKDAYS[sel.getDay()].toLowerCase() + ' ' + fmt(sel);
+    listEl.textContent = '';
+
+    if (isSunday(sel)) {
+      stEl.className = 'status free';
+      stEl.textContent = 'Día libre';
+      var p = document.createElement('p');
+      p.className = 'freebox';
+      p.textContent = 'Hoy no hay nada que tachar. Descansar también es parte del sistema: disfrútalo sin culpa.';
+      listEl.appendChild(p);
+      $('winsCard').hidden = true;
+    } else {
+      $('winsCard').hidden = false;
+      var selLv = level(sel);
+      stEl.className = 'status' + (selLv ? ' ' + selLv : '');
+      stEl.textContent = selLv === 'full' ? 'Día completo' : (selLv === 'counts' ? 'Este día cuenta' : 'Por empezar');
+
+      var dayItems = itemsFor(weekOf(sel), sel);
+      for (var m = 0; m < dayItems.length; m++) {
+        var item = dayItems[m];
+        var itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = 'item ' + item.kind;
+        itemBtn.setAttribute('aria-pressed', dd[item.id] ? 'true' : 'false');
+        itemBtn.innerHTML =
+          '<span class="box">' + CHECK_SVG + '</span>' +
+          '<span class="txt"><span></span>' + (item.detail ? '<small></small>' : '') + '</span>' +
+          '<span class="time"></span>';
+        itemBtn.querySelector('.txt span').textContent = item.label;
+        if (item.detail) itemBtn.querySelector('.txt small').textContent = item.detail;
+        itemBtn.querySelector('.time').textContent = item.time;
+        itemBtn.addEventListener('click', (function (itemKey, itemId) {
+          return function () { toggleItem(itemKey, itemId); };
+        })(k, item.id));
+        listEl.appendChild(itemBtn);
+      }
+
+      var wins = dd.wins || ['', '', ''];
+      for (var n = 0; n < 3; n++) {
+        var el = $('w' + n);
+        if (el && document.activeElement !== el) {
+          el.value = wins[n] || '';
+        }
+      }
+    }
+
+    renderStats();
+    renderHeatmap();
+    renderOverview();
+  }
+
+  function renderStats() {
+    var w = viewWeek;
+    var ws = addDays(START, (w - 1) * 7);
+    var wdays = [];
+    for (var i = 0; i < 6; i++) {
+      var d = addDays(ws, i);
+      if (trackable(d)) wdays.push(d);
+    }
+
+    var bars = $('bars');
+    bars.textContent = '';
+    $('statTitle').textContent = 'Estadísticas · semana ' + w;
+    $('statSub').textContent = fmt(w === 1 ? FIRST : ws) + ' – ' + fmt(addDays(ws, 5)) + ' · ' + wdays.length + (wdays.length === 1 ? ' día activo' : ' días de trabajo');
+
+    // Barra principal de horas de tesis
+    var tesisDone = 0;
+    var tesisPossible = 0;
+    for (var t = 0; t < wdays.length; t++) {
+      tesisDone += thesisMinsDone(wdays[t]);
+      tesisPossible += thesisMinsPossible(wdays[t]);
+    }
+    if (tesisPossible > 0) {
+      var pctT = Math.round((tesisDone * 100) / tesisPossible);
+      var bigRow = document.createElement('div');
+      bigRow.className = 'bar big';
+      bigRow.innerHTML = '<span class="bl">Horas de tesis</span><span class="bt"><span class="bf"></span></span><span class="bp"></span>';
+      bigRow.querySelector('.bf').style.width = pctT + '%';
+      bigRow.querySelector('.bp').textContent = formatMins(tesisDone) + ' / ' + formatMins(tesisPossible);
+      bars.appendChild(bigRow);
+    }
+
+    // Barras individuales por bloque activo en esta semana
+    for (var s = 0; s < STAT_ITEMS.length; s++) {
+      var st = STAT_ITEMS[s];
+      var pool = [];
+      for (var p = 0; p < wdays.length; p++) {
+        var items = itemsFor(w, wdays[p]);
+        for (var j = 0; j < items.length; j++) {
+          if (items[j].id === st.id) {
+            pool.push(wdays[p]);
+            break;
+          }
+        }
+      }
+      if (!pool.length) continue;
+      var done = 0;
+      for (var q = 0; q < pool.length; q++) {
+        if (dayData(key(pool[q]))[st.id]) done++;
+      }
+      var pct = Math.round((done * 100) / pool.length);
+      var row = document.createElement('div');
+      row.className = 'bar';
+      row.innerHTML = '<span class="bl"></span><span class="bt"><span class="bf"></span></span><span class="bp"></span>';
+      row.querySelector('.bl').textContent = st.label;
+      row.querySelector('.bf').style.width = pct + '%';
+      row.querySelector('.bp').textContent = done + '/' + pool.length;
+      bars.appendChild(row);
+    }
+  }
+
+  function hmLevel(d) {
+    if (d < FIRST) return 'pre';
+    if (isSunday(d)) return 'free';
+    var dd = dayData(key(d));
+    var lv = '';
+
+    if (hmAct === 'tesis') {
+      var poss = thesisMinsPossible(d);
+      if (poss <= 0) return 'na';
+      var done = thesisMinsDone(d);
+      if (done >= poss) lv = 'l2';
+      else if (done > 0) lv = 'l1';
+    } else if (hmAct === 'dias') {
+      var l = level(d);
+      lv = l === 'full' ? 'l2' : (l === 'counts' ? 'l1' : '');
+    } else {
+      var items = itemsFor(weekOf(d), d);
+      var exists = false;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id === hmAct) { exists = true; break; }
+      }
+      if (!exists) return 'na';
+      lv = dd[hmAct] ? 'l2' : '';
+    }
+
+    if (!lv && d > today) return 'fut';
+    return lv;
+  }
+
+  function renderHeatmap() {
+    var chips = $('hmChips');
+    chips.textContent = '';
+    for (var i = 0; i < HM_CHIPS.length; i++) {
+      var a = HM_CHIPS[i];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = a.label;
+      b.setAttribute('aria-pressed', a.id === hmAct ? 'true' : 'false');
+      b.addEventListener('click', (function (actId) {
+        return function () {
+          hmAct = actId;
+          renderHeatmap();
+        };
+      })(a.id));
+      chips.appendChild(b);
+    }
+
+    var hm = $('hm');
+    hm.textContent = '';
+    var lastW = Math.max(8, weekOf(today) + 1, viewWeek);
+    var prevM = -1;
+
+    for (var w = 1; w <= lastW; w++) {
+      var ws = addDays(START, (w - 1) * 7);
+      var col = document.createElement('div');
+      col.className = 'hcol';
+      var m = document.createElement('span');
+      m.className = 'hmon';
+      var mo = ws.getMonth();
+      if (mo !== prevM) {
+        m.textContent = MSHORT[mo] + (w === 1 ? ' ' + ws.getFullYear() : '');
+        prevM = mo;
+      }
+      col.appendChild(m);
+
+      for (var j = 0; j < 7; j++) {
+        var d = addDays(ws, j);
+        var lv = hmLevel(d);
+        var c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'hc' + (lv ? ' ' + lv : '');
+        if (key(d) === key(today)) c.classList.add('now');
+        c.textContent = d.getDate();
+        c.setAttribute('aria-label', WEEKDAYS[d.getDay()] + ' ' + fmt(d));
+        if (lv === 'pre') {
+          c.disabled = true;
+        } else {
+          c.addEventListener('click', (function (targetDate) {
+            return function () {
+              sel = targetDate;
+              viewWeek = weekOf(targetDate);
+              render();
+            };
+          })(d));
+        }
+        col.appendChild(c);
+      }
+      hm.appendChild(col);
+    }
+
+    var names = document.createElement('div');
+    names.className = 'hcol hnames';
+    names.innerHTML = '<span class="hmon"></span>' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(function (n) {
+      return '<span>' + n + '</span>';
+    }).join('');
+    hm.appendChild(names);
+
+    var legendItems;
+    if (hmAct === 'tesis') {
+      legendItems = [['', '0 h'], ['l1', 'Parcial'], ['l2', 'Completo'], ['na', 'No aplica']];
+    } else if (hmAct === 'dias') {
+      legendItems = [['', 'Pendiente'], ['l1', 'Cuenta'], ['l2', 'Completo']];
+    } else {
+      legendItems = [['', 'No'], ['l2', 'Sí'], ['na', 'No aplica']];
+    }
+    legendItems.push(['free', 'Libre']);
+
+    $('hmLegend').innerHTML = legendItems.map(function (x) {
+      return '<span><i class="hc mini ' + x[0] + '"></i>' + x[1] + '</span>';
+    }).join('');
+
+    if (!hmScrolled) {
+      hmScrolled = true;
+      var wrap = $('hmWrap');
+      requestAnimationFrame(function () {
+        var nowCell = hm.querySelector('.now');
+        wrap.scrollLeft = nowCell ? Math.max(0, nowCell.offsetLeft - wrap.clientWidth + 90) : wrap.scrollWidth;
+      });
+    }
+  }
+
+  function renderOverview() {
+    var lastW = Math.max(6, weekOf(today), viewWeek);
+    var ov = $('overview');
+    ov.textContent = '';
+
+    for (var w = 1; w <= lastW; w++) {
+      var row = document.createElement('div');
+      row.className = 'orow';
+      var lbl = document.createElement('span');
+      lbl.className = 'lbl';
+      lbl.textContent = 'Sem. ' + w;
+      row.appendChild(lbl);
+
+      for (var i = 0; i < 7; i++) {
+        var d = addDays(START, (w - 1) * 7 + i);
+        var cell = document.createElement('span');
+        cell.className = 'c';
+        if (isSunday(d)) cell.classList.add('free');
+        else if (d < FIRST) cell.classList.add('na');
+        else {
+          var l = level(d);
+          if (l) cell.classList.add(l);
+        }
+        row.appendChild(cell);
+      }
+
+      var s = weekStats(w);
+      var n = document.createElement('span');
+      n.className = 'n' + (s.c >= s.goal ? ' ok' : '');
+      n.textContent = s.c + '/' + s.possible;
+      row.appendChild(n);
+      ov.appendChild(row);
+    }
+  }
+
+  /* =========================================================================
+     7. INTERACCIONES Y PUENTE DE GUARDADO LOCAL + NUBE
+     ========================================================================= */
+  function queueSave() {
+    saveLocal();
+    $('save').textContent = 'Guardando…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      if (typeof window.__miSistemaCloudSave === 'function') {
+        window.__miSistemaCloudSave(state.days, state.theme);
+      } else {
+        $('save').textContent = 'Guardado en este dispositivo';
+      }
+    }, 450);
+  }
+
+  function toggleItem(k, id) {
+    var dd = Object.assign({}, dayData(k));
+    dd[id] = !dd[id];
+    state.days[k] = dd;
+    render();
+    queueSave();
+  }
+
+  for (var n = 0; n < 3; n++) {
+    (function (idx) {
+      var inputEl = $('w' + idx);
+      if (!inputEl) return;
+      inputEl.addEventListener('input', function (e) {
+        var k = key(sel);
+        var dd = Object.assign({}, dayData(k));
+        var wins = (dd.wins || ['', '', '']).slice();
+        wins[idx] = e.target.value;
+        dd.wins = wins;
+        state.days[k] = dd;
+        queueSave();
+      });
+    })(n);
+  }
+
+  $('prevW').addEventListener('click', function () {
+    if (viewWeek > 1) {
+      viewWeek--;
+      render();
+    }
+  });
+
+  $('nextW').addEventListener('click', function () {
+    viewWeek++;
+    render();
+  });
+
+  $('themeToggle').addEventListener('click', function () {
+    state.theme = isDarkActive() ? 'light' : 'dark';
+    applyTheme();
+    queueSave();
+  });
+
+  // Exponer puente seguro para que el módulo de Firebase sincronice sin acoplar el core
+  window.__miSistemaApplyRemote = function (remoteDays, remoteTheme) {
+    if (remoteDays && typeof remoteDays === 'object') {
+      state.days = Object.assign({}, state.days, remoteDays);
+    }
+    if (remoteTheme === 'light' || remoteTheme === 'dark') {
+      state.theme = remoteTheme;
+      applyTheme();
+    }
+    saveLocal();
+    render();
+    var saveEl = $('save');
+    if (saveEl) saveEl.textContent = 'Sincronizado en la nube';
+  };
+
+  /* =========================================================================
+     8. ARRANQUE INMEDIATO ANTES DE ÍCONOS DINÁMICOS O FIREBASE
+     ========================================================================= */
+  function startApp() {
+    loadLocal();
+    applyTheme();
+    render();
+
+    // Generación aislada de íconos PNG (192x192, 512x512) y Web App Manifest
+    try {
+      var drawCandyIconPng = function (size) {
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        var s = size / 512;
+        ctx.scale(s, s);
+
+        var roundedRect = function (x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        };
+
+        // Fondo blanco sólido + borde sutil rosa pastel
+        roundedRect(14, 14, 484, 484, 112);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#FFD6EB';
+        ctx.lineWidth = 20;
+        ctx.stroke();
+
+        // Check redondeado rosa candy
+        ctx.beginPath();
+        ctx.moveTo(146, 266);
+        ctx.lineTo(224, 344);
+        ctx.lineTo(370, 180);
+        ctx.strokeStyle = '#FF66B8';
+        ctx.lineWidth = 54;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        return canvas.toDataURL('image/png');
+      };
+
+      var icon192 = drawCandyIconPng(192);
+      var icon512 = drawCandyIconPng(512);
+      if (icon192 && icon512) {
+        var head = document.head;
+
+        var pngLink = document.createElement('link');
+        pngLink.rel = 'icon';
+        pngLink.type = 'image/png';
+        pngLink.sizes = '192x192';
+        pngLink.href = icon192;
+        head.appendChild(pngLink);
+
+        var appleLink = document.createElement('link');
+        appleLink.rel = 'apple-touch-icon';
+        appleLink.sizes = '192x192';
+        appleLink.href = icon192;
+        head.appendChild(appleLink);
+
+        var manifestObj = {
+          name: 'Mi sistema',
+          short_name: 'Mi sistema',
+          display: 'standalone',
+          start_url: window.location.href,
+          background_color: '#FFF5FA',
+          theme_color: '#FF148A',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        var manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        head.appendChild(manifestLink);
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startApp);
+  } else {
+    startApp();
+  }
+})();
+</script>
+
+<!-- Script modular aislado para sincronización en la nube (nunca bloquea el renderizado) -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+(async function initCloudSync() {
+  try {
+    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+    const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Autenticar primero antes de cualquier operación en Firestore
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'tracker', 'state');
+
+    window.__miSistemaCloudSave = async function (days, theme) {
+      const saveEl = document.getElementById('save');
+      if (!auth.currentUser) {
+        if (saveEl) saveEl.textContent = 'Guardado en este dispositivo';
+        return;
+      }
+      try {
+        await setDoc(docRef, {
+          days: days,
+          theme: theme || null,
+          updatedAt: Date.now()
+        }, { merge: true });
+        if (saveEl) saveEl.textContent = 'Guardado en la nube';
+      } catch (e) {
+        if (saveEl) saveEl.textContent = 'Guardado en este dispositivo';
+      }
+    };
+
+    onSnapshot(
+      docRef,
+      function (snap) {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && typeof window.__miSistemaApplyRemote === 'function') {
+            window.__miSistemaApplyRemote(data.days, data.theme);
+          }
+        }
+      },
+      function () {
+        const saveEl = document.getElementById('save');
+        if (saveEl) saveEl.textContent = 'Guardado en este dispositivo';
+      }
+    );
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
