@@ -716,6 +716,18 @@
      ========================================================================= */
   function itemsFor(w, d) {
     var sat = !!d && d.getDay() === 6;
+    var sun = !!d && d.getDay() === 0;
+
+    // Domingos: día libre de trabajo/tesis, solo los 3 hábitos básicos
+    if (sun) {
+      var wakeTime = w <= 1 ? '12:00' : (w === 2 ? '11:00' : (w === 3 ? '10:00' : '9:00'));
+      var sleepTime = w <= 1 ? '2:30' : (w === 2 ? '2:00' : (w === 3 ? '1:30' : '1:00'));
+      return [
+        { id: 'manana', label: 'Mañana sin celular + luz', time: wakeTime, kind: 'body' },
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+        { id: 'dormir', label: 'Dormir', time: sleepTime, kind: 'body' }
+      ];
+    }
 
     // Semana 1: Despegue (sábado 28 nov)
     if (w <= 1) {
@@ -1016,47 +1028,46 @@
     var listEl = $('list');
     $('dTitle').textContent = (k === key(today) ? 'Hoy, ' : '') + WEEKDAYS[sel.getDay()].toLowerCase() + ' ' + fmt(sel);
     listEl.textContent = '';
+    $('winsCard').hidden = false;
 
     if (isSunday(sel)) {
       stEl.className = 'status free';
       stEl.textContent = 'Día libre';
       var p = document.createElement('p');
       p.className = 'freebox';
-      p.textContent = 'Hoy no hay nada que tachar. Descansar también es parte del sistema: disfrútalo sin culpa.';
+      p.textContent = 'Día libre de tesis y trabajo. Solo mantén lo básico para cuidar tu ritmo de sueño y descansar sin culpa.';
       listEl.appendChild(p);
-      $('winsCard').hidden = true;
     } else {
-      $('winsCard').hidden = false;
       var selLv = level(sel);
       stEl.className = 'status' + (selLv ? ' ' + selLv : '');
       stEl.textContent = selLv === 'full' ? 'Día completo' : (selLv === 'counts' ? 'Este día cuenta' : 'Por empezar');
+    }
 
-      var dayItems = itemsFor(weekOf(sel), sel);
-      for (var m = 0; m < dayItems.length; m++) {
-        var item = dayItems[m];
-        var itemBtn = document.createElement('button');
-        itemBtn.type = 'button';
-        itemBtn.className = 'item ' + item.kind;
-        itemBtn.setAttribute('aria-pressed', dd[item.id] ? 'true' : 'false');
-        itemBtn.innerHTML =
-          '<span class="box">' + CHECK_SVG + '</span>' +
-          '<span class="txt"><span></span>' + (item.detail ? '<small></small>' : '') + '</span>' +
-          '<span class="time"></span>';
-        itemBtn.querySelector('.txt span').textContent = item.label;
-        if (item.detail) itemBtn.querySelector('.txt small').textContent = item.detail;
-        itemBtn.querySelector('.time').textContent = item.time;
-        itemBtn.addEventListener('click', (function (itemKey, itemId) {
-          return function () { toggleItem(itemKey, itemId); };
-        })(k, item.id));
-        listEl.appendChild(itemBtn);
-      }
+    var dayItems = itemsFor(weekOf(sel), sel);
+    for (var m = 0; m < dayItems.length; m++) {
+      var item = dayItems[m];
+      var itemBtn = document.createElement('button');
+      itemBtn.type = 'button';
+      itemBtn.className = 'item ' + item.kind;
+      itemBtn.setAttribute('aria-pressed', dd[item.id] ? 'true' : 'false');
+      itemBtn.innerHTML =
+        '<span class="box">' + CHECK_SVG + '</span>' +
+        '<span class="txt"><span></span>' + (item.detail ? '<small></small>' : '') + '</span>' +
+        '<span class="time"></span>';
+      itemBtn.querySelector('.txt span').textContent = item.label;
+      if (item.detail) itemBtn.querySelector('.txt small').textContent = item.detail;
+      itemBtn.querySelector('.time').textContent = item.time;
+      itemBtn.addEventListener('click', (function (itemKey, itemId) {
+        return function () { toggleItem(itemKey, itemId); };
+      })(k, item.id));
+      listEl.appendChild(itemBtn);
+    }
 
-      var wins = dd.wins || ['', '', ''];
-      for (var n = 0; n < 3; n++) {
-        var el = $('w' + n);
-        if (el && document.activeElement !== el) {
-          el.value = wins[n] || '';
-        }
+    var wins = dd.wins || ['', '', ''];
+    for (var n = 0; n < 3; n++) {
+      var el = $('w' + n);
+      if (el && document.activeElement !== el) {
+        el.value = wins[n] || '';
       }
     }
 
@@ -1069,9 +1080,11 @@
     var w = viewWeek;
     var ws = addDays(START, (w - 1) * 7);
     var wdays = [];
-    for (var i = 0; i < 6; i++) {
+    var allWeekDays = [];
+    for (var i = 0; i < 7; i++) {
       var d = addDays(ws, i);
-      if (trackable(d)) wdays.push(d);
+      if (d >= FIRST) allWeekDays.push(d);
+      if (i < 6 && trackable(d)) wdays.push(d);
     }
 
     var bars = $('bars');
@@ -1096,15 +1109,17 @@
       bars.appendChild(bigRow);
     }
 
-    // Barras individuales por bloque activo en esta semana
+    // Barras individuales por bloque activo en esta semana (incluyendo domingos en los 3 básicos)
     for (var s = 0; s < STAT_ITEMS.length; s++) {
       var st = STAT_ITEMS[s];
+      var isBasic = (st.id === 'manana' || st.id === 'ritual' || st.id === 'dormir');
+      var sourceDays = isBasic ? allWeekDays : wdays;
       var pool = [];
-      for (var p = 0; p < wdays.length; p++) {
-        var items = itemsFor(w, wdays[p]);
+      for (var p = 0; p < sourceDays.length; p++) {
+        var items = itemsFor(w, sourceDays[p]);
         for (var j = 0; j < items.length; j++) {
           if (items[j].id === st.id) {
-            pool.push(wdays[p]);
+            pool.push(sourceDays[p]);
             break;
           }
         }
@@ -1127,7 +1142,8 @@
 
   function hmLevel(d) {
     if (d < FIRST) return 'pre';
-    if (isSunday(d)) return 'free';
+    var isBasicAct = (hmAct === 'manana' || hmAct === 'ritual' || hmAct === 'dormir');
+    if (isSunday(d) && !isBasicAct) return 'free';
     var dd = dayData(key(d));
     var lv = '';
 
