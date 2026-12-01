@@ -545,7 +545,7 @@
           </span>
           <h1>Mi sistema</h1>
         </div>
-        <p class="sub">Toca cada bloque cuando lo termines. Un día <strong>cuenta</strong> con un solo bloque de tesis (o el curso el sábado). Los domingos son libres.</p>
+        <p class="sub">Toca cada bloque cuando lo termines. Un día <strong>cuenta</strong> con un solo bloque de tesis (o Skills el sábado). Los domingos son libres.</p>
       </div>
       <button id="themeToggle" class="theme-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema"></button>
     </div>
@@ -645,19 +645,19 @@
     { id: 't1', label: 'Tesis · bloque 1' },
     { id: 't2', label: 'Tesis · bloque 2' },
     { id: 't3', label: 'Tesis · bloque 3' },
-    { id: 'curso', label: 'Curso / skill' },
+    { id: 'curso', label: 'Skills' },
     { id: 'negocio', label: 'Lumen' },
     { id: 'ejercicio', label: 'Ejercicio en casa' },
     { id: 'manana', label: 'Mañana + luz' },
     { id: 'sinsiesta', label: 'Sin siesta' },
     { id: 'ritual', label: 'Ritual de cierre' },
-    { id: 'dormir', label: 'Dormir' }
+    { id: 'dormir', label: 'Apagar pantallas y dormir' }
   ];
 
   var HM_CHIPS = [
     { id: 'tesis', label: 'Tesis' },
     { id: 'dias', label: 'Días que cuentan' },
-    { id: 'curso', label: 'Curso' },
+    { id: 'curso', label: 'Skills' },
     { id: 'negocio', label: 'Lumen' },
     { id: 'ejercicio', label: 'Ejercicio' },
     { id: 'manana', label: 'Mañana' },
@@ -721,11 +721,11 @@
     // Domingos: día libre de trabajo/tesis, solo los 3 hábitos básicos
     if (sun) {
       var wakeTime = w <= 1 ? '12:00' : (w === 2 ? '11:00' : (w === 3 ? '10:00' : '9:00'));
-      var sleepTime = w <= 1 ? '2:30' : (w === 2 ? '2:00' : (w === 3 ? '1:30' : '1:00'));
+      var sleepTime = w <= 1 ? '1:30 AM' : (w === 2 ? '1:00 AM' : (w === 3 ? '12:30 AM' : '12:00 AM'));
       return [
         { id: 'manana', label: 'Mañana sin celular + luz', time: wakeTime, kind: 'body' },
         { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
-        { id: 'dormir', label: 'Dormir', time: sleepTime, kind: 'body' }
+        { id: 'dormir', label: 'Apagar pantallas y dormir', time: sleepTime, kind: 'body' }
       ];
     }
 
@@ -734,7 +734,7 @@
       return [
         { id: 'manana', label: 'Abrir ventanas + luz natural', time: '12:00', kind: 'body' },
         { id: 'sinsiesta', label: 'Pasar el día sin siesta', time: 'Tarde', kind: 'body' },
-        { id: 'dormir', label: 'Dormir antes de las 2:30', time: '2:30', kind: 'body' }
+        { id: 'dormir', label: 'Apagar pantallas y dormir', time: '1:30 AM', kind: 'body' }
       ];
     }
 
@@ -743,9 +743,9 @@
       if (sat) {
         return [
           { id: 'manana', label: 'Abrir ventanas + luz natural', time: '11:00', kind: 'body' },
-          { id: 'curso', label: 'Curso / skill', detail: '2 h', time: 'Sin hora', kind: 'focus' },
-          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '23:00', kind: 'body' },
-          { id: 'dormir', label: 'Dormir', time: '1:30', kind: 'body' }
+          { id: 'curso', label: 'Skills', detail: '2 h', time: 'Sin hora fija', kind: 'focus' },
+          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+          { id: 'dormir', label: 'Apagar pantallas y dormir', time: '1:00 AM', kind: 'body' }
         ];
       }
       return [
@@ -753,8 +753,8 @@
         { id: 't1', label: 'Tesis · bloque 1', detail: '30 min', mins: 30, time: '12:00', kind: 'focus' },
         { id: 'ejercicio', label: 'Ejercicio en casa', detail: '30 min', time: '18:00', kind: 'body' },
         { id: 'negocio', label: 'Lumen', detail: '30 min', time: '20:00', kind: 'focus' },
-        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '23:00', kind: 'body' },
-        { id: 'dormir', label: 'Dormir', time: '1:30', kind: 'body' }
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+        { id: 'dormir', label: 'Apagar pantallas y dormir', time: '1:00 AM', kind: 'body' }
       ];
     }
 
@@ -763,19 +763,19 @@
       if (sat) {
         return [
           { id: 'manana', label: 'Mañana sin celular + luz', time: '10:00', kind: 'body' },
-          { id: 'curso', label: 'Curso / skill', detail: '3 h', time: 'Sin hora', kind: 'focus' },
-          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:30', kind: 'body' },
-          { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+          { id: 'curso', label: 'Skills', detail: '3 h', time: 'Sin hora fija', kind: 'focus' },
+          { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+          { id: 'dormir', label: 'Apagar pantallas y dormir', time: '12:30 AM', kind: 'body' }
         ];
       }
       return [
         { id: 'manana', label: 'Mañana sin celular + luz', time: '10:00', kind: 'body' },
-        { id: 't1', label: 'Tesis · bloque 1', detail: '1 h 30', mins: 90, time: '10:30', kind: 'focus' },
-        { id: 't2', label: 'Tesis · bloque 2', detail: '1 h 30', mins: 90, time: '13:30', kind: 'focus' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '1 h 30', mins: 90, time: '11:00', kind: 'focus' },
+        { id: 't2', label: 'Tesis · bloque 2', detail: '1 h 30', mins: 90, time: '14:00', kind: 'focus' },
         { id: 'ejercicio', label: 'Ejercicio en casa', detail: '30 min', time: '18:00', kind: 'body' },
         { id: 'negocio', label: 'Lumen', detail: '1 h', time: '20:00', kind: 'focus' },
-        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:30', kind: 'body' },
-        { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+        { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
+        { id: 'dormir', label: 'Apagar pantallas y dormir', time: '12:30 AM', kind: 'body' }
       ];
     }
 
@@ -784,9 +784,9 @@
       if (sat) {
         return [
           { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
-          { id: 'curso', label: 'Curso / skill', detail: '4 h', time: 'Sin hora', kind: 'focus' },
+          { id: 'curso', label: 'Skills', detail: '4 h', time: 'Sin hora fija', kind: 'focus' },
           { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
-          { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+          { id: 'dormir', label: 'Apagar pantallas y dormir', time: '12:00 AM', kind: 'body' }
         ];
       }
       return [
@@ -797,7 +797,7 @@
         { id: 'ejercicio', label: 'Ejercicio en casa', detail: '45 min', time: '18:00', kind: 'body' },
         { id: 'negocio', label: 'Lumen', detail: '1 h 30', time: '20:00', kind: 'focus' },
         { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
-        { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+        { id: 'dormir', label: 'Apagar pantallas y dormir', time: '12:00 AM', kind: 'body' }
       ];
     }
 
@@ -805,9 +805,9 @@
     if (sat) {
       return [
         { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
-        { id: 'curso', label: 'Curso / skill', detail: '4 h', time: 'Sin hora', kind: 'focus' },
+        { id: 'curso', label: 'Skills', detail: '4 h', time: 'Sin hora fija', kind: 'focus' },
         { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
-        { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+        { id: 'dormir', label: 'Apagar pantallas y dormir', time: '12:00 AM', kind: 'body' }
       ];
     }
     return [
@@ -816,9 +816,9 @@
       { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus' },
       { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus' },
       { id: 'ejercicio', label: 'Ejercicio en casa', detail: '1 h', time: '18:00', kind: 'body' },
-      { id: 'negocio', label: 'Lumen', detail: '2 h', time: '20:00', kind: 'focus' },
+      { id: 'negocio', label: 'Lumen', detail: '2 h', time: '20:00 – 22:00', kind: 'focus' },
       { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
-      { id: 'dormir', label: 'Dormir', time: '1:00', kind: 'body' }
+      { id: 'dormir', label: 'Apagar pantallas y dormir', time: '12:00 AM', kind: 'body' }
     ];
   }
 
@@ -848,7 +848,7 @@
     if (tesisMins > 0) parts.push('Tesis ' + formatMins(tesisMins) + ' (L–V)');
     if (ejDetail) parts.push('Ej. ' + ejDetail);
     if (lumenDetail) parts.push('Lumen ' + lumenDetail);
-    if (cursoDetail) parts.push('Sáb: Curso ' + cursoDetail);
+    if (cursoDetail) parts.push('Sáb: Skills ' + cursoDetail);
     return parts.join(' · ');
   }
 
@@ -925,7 +925,7 @@
       if (dd[items[i].id]) doneCount++;
     }
     if (items.length > 0 && doneCount === items.length) return 'full';
-    if (w <= 1) return dd.manana ? 'counts' : '';
+    if (w <= 1) return (dd.manana || dd.dormir) ? 'counts' : '';
     if (d.getDay() === 6) return dd.curso ? 'counts' : '';
     if (dd.t1 || dd.t2 || dd.t3) return 'counts';
     return '';
