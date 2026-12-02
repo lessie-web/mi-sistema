@@ -525,7 +525,7 @@
 
   /* Pie de página */
   .note { font-size: 13px; color: var(--muted); text-align: center; margin: 4px 0 0; }
-  .save { font-size: 12px; color: var(--muted); text-align: right; min-height: 18px; }
+  .save { font-size: 12px; color: var(--muted); text-align: right; min-height: 18px; cursor: pointer; }
 
   [hidden] { display: none !important; }
 </style>
@@ -617,15 +617,12 @@
 
   <!-- 8. Pie e indicador de guardado -->
   <p class="note">¿Fallaste un día? Vuelves mañana, sin culpa. Ser constante es volver.</p>
-  <div class="save" id="save"></div>
+  <div class="save" id="save" title="Toca para sincronizar ahora"></div>
 </main>
 
 <!-- Script principal 100% síncrono e independiente para garantizar renderizado inmediato -->
 <script>
 (function () {
-  /* =========================================================================
-     1. CONFIGURACIÓN DE FECHAS Y CONSTANTES
-     ========================================================================= */
   var START = new Date(2026, 10, 23); // Lunes 23 de noviembre de 2026
   var FIRST = new Date(2026, 10, 28); // Sábado 28 de noviembre de 2026
   var LS_KEY = 'mi-sistema-tdah-v2';
@@ -669,9 +666,6 @@
     return document.getElementById(id);
   }
 
-  /* =========================================================================
-     2. UTILIDADES DE FECHA Y FORMATO
-     ========================================================================= */
   function stripTime(d) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
@@ -711,14 +705,10 @@
     return m === 0 ? (h + ' h') : (h + ' h ' + m);
   }
 
-  /* =========================================================================
-     3. PROGRESIÓN SEMANAL Y BLOQUES
-     ========================================================================= */
   function itemsFor(w, d) {
     var sat = !!d && d.getDay() === 6;
     var sun = !!d && d.getDay() === 0;
 
-    // Domingos: día libre de trabajo/tesis, solo los 3 hábitos básicos
     if (sun) {
       var wakeTime = w <= 1 ? '12:00' : (w === 2 ? '11:00' : (w === 3 ? '10:00' : '9:00'));
       var sleepTime = w <= 1 ? '1:30 AM' : (w === 2 ? '1:00 AM' : (w === 3 ? '12:30 AM' : '12:00 AM'));
@@ -729,7 +719,6 @@
       ];
     }
 
-    // Semana 1: Despegue (sábado 28 nov)
     if (w <= 1) {
       return [
         { id: 'manana', label: 'Abrir ventanas + luz natural', time: '12:00', kind: 'body' },
@@ -738,7 +727,6 @@
       ];
     }
 
-    // Semana 2: Arranque suave
     if (w === 2) {
       if (sat) {
         return [
@@ -758,7 +746,6 @@
       ];
     }
 
-    // Semana 3: Tomar ritmo
     if (w === 3) {
       if (sat) {
         return [
@@ -779,7 +766,6 @@
       ];
     }
 
-    // Semana 4: Casi completo
     if (w === 4) {
       if (sat) {
         return [
@@ -801,7 +787,6 @@
       ];
     }
 
-    // Semana 5+: Horario completo / Mantener
     if (sat) {
       return [
         { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
@@ -822,11 +807,10 @@
     ];
   }
 
-  // Resumen seguro de dosis semanal (siempre protegido contra undefined)
   function weekDoseSummary(w) {
     if (w <= 1) return 'Despegue: luz natural + sueño · día libre de tesis';
-    var weekdayItems = itemsFor(w, new Date(2026, 10, 30)); // lunes
-    var satItems = itemsFor(w, new Date(2026, 11, 5));      // sábado
+    var weekdayItems = itemsFor(w, new Date(2026, 10, 30));
+    var satItems = itemsFor(w, new Date(2026, 11, 5));
     var tesisMins = 0;
     var lumenDetail = '';
     var ejDetail = '';
@@ -852,9 +836,6 @@
     return parts.join(' · ');
   }
 
-  /* =========================================================================
-     4. ESTADO EN MEMORIA Y REGLAS DE CONTEO
-     ========================================================================= */
   var state = { days: {}, theme: null };
   var today = stripTime(new Date());
   var sel = today < FIRST ? new Date(FIRST.getTime()) : new Date(today.getTime());
@@ -946,9 +927,6 @@
     return { c: c, possible: possible, goal: goal };
   }
 
-  /* =========================================================================
-     5. TEMA CLARO / OSCURO
-     ========================================================================= */
   function isDarkActive() {
     if (state.theme === 'dark') return true;
     if (state.theme === 'light') return false;
@@ -975,16 +953,12 @@
     }
   }
 
-  /* =========================================================================
-     6. RENDERIZADO DE TODA LA INTERFAZ
-     ========================================================================= */
   function render() {
     var ws = addDays(START, (viewWeek - 1) * 7);
     $('wTitle').textContent = 'Semana ' + viewWeek + ' · ' + weekName(viewWeek);
     $('wSub').textContent = fmt(viewWeek === 1 ? FIRST : ws) + ' – ' + fmt(addDays(ws, 6));
     $('prevW').disabled = viewWeek <= 1;
 
-    // Tira de días
     var daysEl = $('days');
     daysEl.textContent = '';
     for (var i = 0; i < 7; i++) {
@@ -1021,7 +995,6 @@
     $('wCount').innerHTML = 'Días que cuentan: <strong>' + st0.c + ' de ' + st0.possible + '</strong> · meta ' + st0.goal;
     $('wDose').textContent = weekDoseSummary(viewWeek);
 
-    // Tarjeta del día seleccionado
     var k = key(sel);
     var dd = dayData(k);
     var stEl = $('dStatus');
@@ -1092,7 +1065,6 @@
     $('statTitle').textContent = 'Estadísticas · semana ' + w;
     $('statSub').textContent = fmt(w === 1 ? FIRST : ws) + ' – ' + fmt(addDays(ws, 5)) + ' · ' + wdays.length + (wdays.length === 1 ? ' día activo' : ' días de trabajo');
 
-    // Barra principal de horas de tesis
     var tesisDone = 0;
     var tesisPossible = 0;
     for (var t = 0; t < wdays.length; t++) {
@@ -1109,7 +1081,6 @@
       bars.appendChild(bigRow);
     }
 
-    // Barras individuales por bloque activo en esta semana (incluyendo domingos en los 3 básicos)
     for (var s = 0; s < STAT_ITEMS.length; s++) {
       var st = STAT_ITEMS[s];
       var isBasic = (st.id === 'manana' || st.id === 'ritual' || st.id === 'dormir');
@@ -1298,12 +1269,9 @@
     }
   }
 
-  /* =========================================================================
-     7. INTERACCIONES Y PUENTE DE GUARDADO LOCAL + NUBE
-     ========================================================================= */
   function queueSave() {
     saveLocal();
-    $('save').textContent = 'Guardando…';
+    $('save').textContent = '☁ Guardando…';
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       if (typeof window.__miSistemaCloudSave === 'function') {
@@ -1311,7 +1279,7 @@
       } else {
         $('save').textContent = 'Guardado en este dispositivo';
       }
-    }, 450);
+    }, 350);
   }
 
   function toggleItem(k, id) {
@@ -1356,10 +1324,13 @@
     queueSave();
   });
 
-  // Exponer puente seguro para que el módulo de Firebase sincronice sin acoplar el core
+  window.__miSistemaGetState = function () {
+    return { days: state.days, theme: state.theme };
+  };
+
   window.__miSistemaApplyRemote = function (remoteDays, remoteTheme) {
     if (remoteDays && typeof remoteDays === 'object') {
-      state.days = Object.assign({}, state.days, remoteDays);
+      state.days = remoteDays;
     }
     if (remoteTheme === 'light' || remoteTheme === 'dark') {
       state.theme = remoteTheme;
@@ -1368,12 +1339,9 @@
     saveLocal();
     render();
     var saveEl = $('save');
-    if (saveEl) saveEl.textContent = 'Sincronizado en la nube';
+    if (saveEl) saveEl.textContent = '☁ Sincronizado en la nube';
   };
 
-  /* =========================================================================
-     8. ARRANQUE INMEDIATO ANTES DE ÍCONOS DINÁMICOS O FIREBASE
-     ========================================================================= */
   function startApp() {
     loadLocal();
     applyTheme();
@@ -1401,7 +1369,6 @@
           ctx.closePath();
         };
 
-        // Fondo blanco sólido + borde sutil rosa pastel
         roundedRect(14, 14, 484, 484, 112);
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
@@ -1409,7 +1376,6 @@
         ctx.lineWidth = 20;
         ctx.stroke();
 
-        // Check redondeado rosa candy
         ctx.beginPath();
         ctx.moveTo(146, 266);
         ctx.lineTo(224, 344);
@@ -1470,68 +1436,69 @@
 })();
 </script>
 
-<!-- Script modular aislado para sincronización en la nube (nunca bloquea el renderizado) -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+<!-- Sincronización con tu Firebase Realtime Database (nodo separado: mi_sistema_state) -->
+<script>
+(function initRealtimeSync() {
+  var FIREBASE_URL = "https://tesis-km550-default-rtdb.firebaseio.com/mi_sistema_state.json";
+  var saveEl = document.getElementById('save');
 
-(async function initCloudSync() {
-  try {
-    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-    const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+  function setStatus(txt) {
+    if (saveEl) saveEl.textContent = txt;
+  }
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+  function pushCloud(days, theme) {
+    setStatus('☁ Guardando…');
+    return fetch(FIREBASE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days: days || {}, theme: theme || null, updatedAt: Date.now() })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setStatus('☁ Sincronizado en la nube');
+      })
+      .catch(function () {
+        setStatus('⚠ Guardado solo en este dispositivo (sin red)');
+      });
+  }
 
-    // Autenticar primero antes de cualquier operación en Firestore
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      await signInWithCustomToken(auth, __initial_auth_token);
-    } else {
-      await signInAnonymously(auth);
-    }
-
-    const user = auth.currentUser;
-    if (!user) return;
-
-    const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'tracker', 'state');
-
-    window.__miSistemaCloudSave = async function (days, theme) {
-      const saveEl = document.getElementById('save');
-      if (!auth.currentUser) {
-        if (saveEl) saveEl.textContent = 'Guardado en este dispositivo';
-        return;
-      }
-      try {
-        await setDoc(docRef, {
-          days: days,
-          theme: theme || null,
-          updatedAt: Date.now()
-        }, { merge: true });
-        if (saveEl) saveEl.textContent = 'Guardado en la nube';
-      } catch (e) {
-        if (saveEl) saveEl.textContent = 'Guardado en este dispositivo';
-      }
-    };
-
-    onSnapshot(
-      docRef,
-      function (snap) {
-        if (snap.exists()) {
-          const data = snap.data();
-          if (data && typeof window.__miSistemaApplyRemote === 'function') {
-            window.__miSistemaApplyRemote(data.days, data.theme);
+  function pullCloud() {
+    setStatus('☁ Sincronizando…');
+    return fetch(FIREBASE_URL, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (remote) {
+        if (remote && typeof remote === 'object' && remote.days) {
+          if (typeof window.__miSistemaApplyRemote === 'function') {
+            window.__miSistemaApplyRemote(remote.days, remote.theme);
           }
+        } else if (typeof window.__miSistemaGetState === 'function') {
+          var cur = window.__miSistemaGetState();
+          return pushCloud(cur.days, cur.theme);
         }
-      },
-      function () {
-        const saveEl = document.getElementById('save');
-        if (saveEl) saveEl.textContent = 'Guardado en este dispositivo';
-      }
-    );
-  } catch (e) {}
+      })
+      .catch(function () {
+        setStatus('⚠ Sin conexión; usando copia local');
+      });
+  }
+
+  window.__miSistemaCloudSave = pushCloud;
+
+  if (saveEl) {
+    saveEl.addEventListener('click', function () {
+      pullCloud();
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') pullCloud();
+  });
+
+  window.addEventListener('load', function () {
+    pullCloud();
+  });
 })();
 </script>
 </body>
