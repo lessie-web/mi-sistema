@@ -276,6 +276,20 @@
   .status.full { background: var(--done); color: var(--done-ink); }
   .status.free { background: var(--orange-soft); color: var(--orange); }
 
+  .pomo-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 4px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--off);
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .pomo-summary strong { color: var(--blue); }
+
   .freebox {
     margin: 6px 0 0;
     padding: 14px;
@@ -364,6 +378,108 @@
     text-decoration: line-through;
     text-decoration-thickness: 2px;
   }
+
+  /* Contenedor de bloque de tesis con Pomodoros */
+  .thesis-block {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    overflow: hidden;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .thesis-block.done {
+    background: var(--blue-soft);
+    border-color: transparent;
+  }
+
+  .thesis-block .item {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .pomo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px 10px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .thesis-block.done .pomo-bar {
+    border-top-color: rgba(255, 20, 138, 0.25);
+  }
+
+  .pomo-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pomo-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    background: var(--card);
+    color: var(--blue);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .pomo-dot:active { transform: scale(0.9); }
+
+  .pomo-dot.on {
+    background: var(--blue);
+    color: var(--done-ink);
+  }
+
+  .pomo-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .pomo-ctrl .pomo-count {
+    font-weight: 700;
+    color: var(--ink);
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .pomo-adj {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .pomo-adj:active { transform: scale(0.92); }
+  .pomo-adj:disabled { opacity: 0.35; cursor: default; }
 
   /* 3 cosas que sí hice */
   .wins { display: flex; flex-direction: column; gap: 8px; }
@@ -545,7 +661,7 @@
           </span>
           <h1>Mi sistema</h1>
         </div>
-        <p class="sub">Toca cada bloque cuando lo termines. Un día <strong>cuenta</strong> con un solo bloque de tesis (o Skills el sábado). Los domingos son libres.</p>
+        <p class="sub">Toca cada pomodoro con tu cubo físico o tacha el bloque entero. Un día <strong>cuenta</strong> con un bloque de tesis (o Skills el sábado). Los domingos son libres.</p>
       </div>
       <button id="themeToggle" class="theme-btn" type="button" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema"></button>
     </div>
@@ -574,6 +690,7 @@
       <h2 id="dTitle" style="margin:0"></h2>
       <span class="status" id="dStatus"></span>
     </div>
+    <div class="pomo-summary" id="pomoSummary" hidden></div>
     <div class="list" id="list"></div>
   </section>
 
@@ -627,12 +744,15 @@
   var FIRST = new Date(2026, 10, 28); // Sábado 28 de noviembre de 2026
   var LS_KEY = 'mi-sistema-tdah-v2';
   var LS_THEME = 'mi-sistema-theme';
+  var DEFAULT_POMOS = 4;
+  var MIN_POMOS = 1;
+  var MAX_POMOS = 8;
 
   var DAYN = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   var MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   var MSHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
   var WEEKDAYS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-  var WEEKNAMES = ['Despegue', 'Arranque suave', 'Tomar ritmo', 'Casi completo', 'Horario completo'];
+  var WEEKNAMES = ['Despegue', 'Tesis 3 bloques', 'Tomar ritmo', 'Casi completo', 'Horario completo'];
 
   var CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--done-ink)"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var SUN_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
@@ -697,6 +817,10 @@
     return d.getDay() === 0;
   }
 
+  function isThesisId(id) {
+    return id === 't1' || id === 't2' || id === 't3';
+  }
+
   function formatMins(totalMins) {
     if (!totalMins || totalMins <= 0) return '0 min';
     var h = Math.floor(totalMins / 60);
@@ -727,6 +851,7 @@
       ];
     }
 
+    // Desde Semana 2 en adelante: 3 bloques de tesis activos todos los días de L a V
     if (w === 2) {
       if (sat) {
         return [
@@ -737,8 +862,10 @@
         ];
       }
       return [
-        { id: 'manana', label: 'Abrir ventanas + luz natural', time: '11:00', kind: 'body' },
-        { id: 't1', label: 'Tesis · bloque 1', detail: '30 min', mins: 30, time: '12:00', kind: 'focus' },
+        { id: 'manana', label: 'Abrir ventanas + luz natural', time: '10:00', kind: 'body' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus', hasPomo: true },
+        { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus', hasPomo: true },
+        { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus', hasPomo: true },
         { id: 'ejercicio', label: 'Ejercicio en casa', detail: '30 min', time: '18:00', kind: 'body' },
         { id: 'negocio', label: 'Lumen', detail: '30 min', time: '20:00', kind: 'focus' },
         { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
@@ -756,9 +883,10 @@
         ];
       }
       return [
-        { id: 'manana', label: 'Mañana sin celular + luz', time: '10:00', kind: 'body' },
-        { id: 't1', label: 'Tesis · bloque 1', detail: '1 h 30', mins: 90, time: '11:00', kind: 'focus' },
-        { id: 't2', label: 'Tesis · bloque 2', detail: '1 h 30', mins: 90, time: '14:00', kind: 'focus' },
+        { id: 'manana', label: 'Mañana sin celular + luz', time: '9:30', kind: 'body' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus', hasPomo: true },
+        { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus', hasPomo: true },
+        { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus', hasPomo: true },
         { id: 'ejercicio', label: 'Ejercicio en casa', detail: '30 min', time: '18:00', kind: 'body' },
         { id: 'negocio', label: 'Lumen', detail: '1 h', time: '20:00', kind: 'focus' },
         { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
@@ -777,9 +905,9 @@
       }
       return [
         { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
-        { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus' },
-        { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus' },
-        { id: 't3', label: 'Tesis · bloque 3', detail: '1 h', mins: 60, time: '15:00', kind: 'focus' },
+        { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus', hasPomo: true },
+        { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus', hasPomo: true },
+        { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus', hasPomo: true },
         { id: 'ejercicio', label: 'Ejercicio en casa', detail: '45 min', time: '18:00', kind: 'body' },
         { id: 'negocio', label: 'Lumen', detail: '1 h 30', time: '20:00', kind: 'focus' },
         { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
@@ -797,9 +925,9 @@
     }
     return [
       { id: 'manana', label: 'Mañana sin celular + luz', time: '9:00', kind: 'body' },
-      { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus' },
-      { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus' },
-      { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus' },
+      { id: 't1', label: 'Tesis · bloque 1', detail: '2 h', mins: 120, time: '10:00', kind: 'focus', hasPomo: true },
+      { id: 't2', label: 'Tesis · bloque 2', detail: '2 h', mins: 120, time: '13:00', kind: 'focus', hasPomo: true },
+      { id: 't3', label: 'Tesis · bloque 3', detail: '2 h', mins: 120, time: '15:00', kind: 'focus', hasPomo: true },
       { id: 'ejercicio', label: 'Ejercicio en casa', detail: '1 h', time: '18:00', kind: 'body' },
       { id: 'negocio', label: 'Lumen', detail: '2 h', time: '20:00 – 22:00', kind: 'focus' },
       { id: 'ritual', label: 'Ritual de cierre', detail: 'Libreta + post-it', time: '22:00', kind: 'body' },
@@ -871,6 +999,21 @@
 
   function dayData(k) {
     return state.days[k] || {};
+  }
+
+  function getPomoTarget(dd, id) {
+    if (dd.pomoTarget && typeof dd.pomoTarget[id] === 'number' && dd.pomoTarget[id] >= MIN_POMOS) {
+      return dd.pomoTarget[id];
+    }
+    return DEFAULT_POMOS;
+  }
+
+  function getPomoDone(dd, id) {
+    var target = getPomoTarget(dd, id);
+    if (dd.pomo && typeof dd.pomo[id] === 'number') {
+      return Math.max(0, Math.min(target, dd.pomo[id]));
+    }
+    return dd[id] ? target : 0;
   }
 
   function trackable(d) {
@@ -999,6 +1142,7 @@
     var dd = dayData(k);
     var stEl = $('dStatus');
     var listEl = $('list');
+    var pomoSummaryEl = $('pomoSummary');
     $('dTitle').textContent = (k === key(today) ? 'Hoy, ' : '') + WEEKDAYS[sel.getDay()].toLowerCase() + ' ' + fmt(sel);
     listEl.textContent = '';
     $('winsCard').hidden = false;
@@ -1017,23 +1161,120 @@
     }
 
     var dayItems = itemsFor(weekOf(sel), sel);
+    var dayPomosDone = 0;
+    var dayPomosTotal = 0;
+    var dayBlocksDone = 0;
+    var dayBlocksTotal = 0;
+
     for (var m = 0; m < dayItems.length; m++) {
       var item = dayItems[m];
-      var itemBtn = document.createElement('button');
-      itemBtn.type = 'button';
-      itemBtn.className = 'item ' + item.kind;
-      itemBtn.setAttribute('aria-pressed', dd[item.id] ? 'true' : 'false');
-      itemBtn.innerHTML =
-        '<span class="box">' + CHECK_SVG + '</span>' +
-        '<span class="txt"><span></span>' + (item.detail ? '<small></small>' : '') + '</span>' +
-        '<span class="time"></span>';
-      itemBtn.querySelector('.txt span').textContent = item.label;
-      if (item.detail) itemBtn.querySelector('.txt small').textContent = item.detail;
-      itemBtn.querySelector('.time').textContent = item.time;
-      itemBtn.addEventListener('click', (function (itemKey, itemId) {
-        return function () { toggleItem(itemKey, itemId); };
-      })(k, item.id));
-      listEl.appendChild(itemBtn);
+      if (item.hasPomo) {
+        var target = getPomoTarget(dd, item.id);
+        var done = getPomoDone(dd, item.id);
+        var isDone = !!dd[item.id];
+        dayPomosDone += done;
+        dayPomosTotal += target;
+        dayBlocksTotal++;
+        if (isDone) dayBlocksDone++;
+
+        var wrap = document.createElement('div');
+        wrap.className = 'thesis-block' + (isDone ? ' done' : '');
+
+        var itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = 'item ' + item.kind;
+        itemBtn.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+        itemBtn.innerHTML =
+          '<span class="box">' + CHECK_SVG + '</span>' +
+          '<span class="txt"><span></span><small></small></span>' +
+          '<span class="time"></span>';
+        itemBtn.querySelector('.txt span').textContent = item.label;
+        itemBtn.querySelector('.txt small').textContent = done + '/' + target + ' pomodoros · ' + item.detail;
+        itemBtn.querySelector('.time').textContent = item.time;
+        itemBtn.addEventListener('click', (function (itemKey, itemId) {
+          return function () { toggleItem(itemKey, itemId); };
+        })(k, item.id));
+        wrap.appendChild(itemBtn);
+
+        var pomoBar = document.createElement('div');
+        pomoBar.className = 'pomo-bar';
+
+        var dots = document.createElement('div');
+        dots.className = 'pomo-dots';
+        for (var idx = 1; idx <= target; idx++) {
+          var dotBtn = document.createElement('button');
+          dotBtn.type = 'button';
+          dotBtn.className = 'pomo-dot' + (idx <= done ? ' on' : '');
+          dotBtn.textContent = String(idx);
+          dotBtn.setAttribute('aria-label', 'Pomodoro ' + idx + ' de ' + target + ' (' + item.label + ')');
+          dotBtn.setAttribute('aria-pressed', idx <= done ? 'true' : 'false');
+          dotBtn.addEventListener('click', (function (itemKey, itemId, num) {
+            return function () { tapPomodoro(itemKey, itemId, num); };
+          })(k, item.id, idx));
+          dots.appendChild(dotBtn);
+        }
+        pomoBar.appendChild(dots);
+
+        var ctrl = document.createElement('div');
+        ctrl.className = 'pomo-ctrl';
+
+        var minusBtn = document.createElement('button');
+        minusBtn.type = 'button';
+        minusBtn.className = 'pomo-adj';
+        minusBtn.textContent = '−';
+        minusBtn.disabled = target <= MIN_POMOS;
+        minusBtn.setAttribute('aria-label', 'Quitar un pomodoro a ' + item.label);
+        minusBtn.addEventListener('click', (function (itemKey, itemId) {
+          return function () { adjustPomoTarget(itemKey, itemId, -1); };
+        })(k, item.id));
+
+        var countSpan = document.createElement('span');
+        countSpan.className = 'pomo-count';
+        countSpan.textContent = done + '/' + target;
+
+        var plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'pomo-adj';
+        plusBtn.textContent = '+';
+        plusBtn.disabled = target >= MAX_POMOS;
+        plusBtn.setAttribute('aria-label', 'Agregar un pomodoro a ' + item.label);
+        plusBtn.addEventListener('click', (function (itemKey, itemId) {
+          return function () { adjustPomoTarget(itemKey, itemId, 1); };
+        })(k, item.id));
+
+        ctrl.appendChild(minusBtn);
+        ctrl.appendChild(countSpan);
+        ctrl.appendChild(plusBtn);
+        pomoBar.appendChild(ctrl);
+
+        wrap.appendChild(pomoBar);
+        listEl.appendChild(wrap);
+      } else {
+        var stdBtn = document.createElement('button');
+        stdBtn.type = 'button';
+        stdBtn.className = 'item ' + item.kind;
+        stdBtn.setAttribute('aria-pressed', dd[item.id] ? 'true' : 'false');
+        stdBtn.innerHTML =
+          '<span class="box">' + CHECK_SVG + '</span>' +
+          '<span class="txt"><span></span>' + (item.detail ? '<small></small>' : '') + '</span>' +
+          '<span class="time"></span>';
+        stdBtn.querySelector('.txt span').textContent = item.label;
+        if (item.detail) stdBtn.querySelector('.txt small').textContent = item.detail;
+        stdBtn.querySelector('.time').textContent = item.time;
+        stdBtn.addEventListener('click', (function (itemKey, itemId) {
+          return function () { toggleItem(itemKey, itemId); };
+        })(k, item.id));
+        listEl.appendChild(stdBtn);
+      }
+    }
+
+    if (dayBlocksTotal > 0) {
+      pomoSummaryEl.hidden = false;
+      pomoSummaryEl.innerHTML =
+        '<span>🍅 Pomodoros hoy: <strong>' + dayPomosDone + ' / ' + dayPomosTotal + '</strong></span>' +
+        '<span>Bloques: <strong>' + dayBlocksDone + ' / ' + dayBlocksTotal + '</strong></span>';
+    } else {
+      pomoSummaryEl.hidden = true;
     }
 
     var wins = dd.wins || ['', '', ''];
@@ -1067,9 +1308,19 @@
 
     var tesisDone = 0;
     var tesisPossible = 0;
+    var weekPomosDone = 0;
+    var weekPomosPossible = 0;
     for (var t = 0; t < wdays.length; t++) {
       tesisDone += thesisMinsDone(wdays[t]);
       tesisPossible += thesisMinsPossible(wdays[t]);
+      var dayIt = itemsFor(w, wdays[t]);
+      var ddT = dayData(key(wdays[t]));
+      for (var kIdx = 0; kIdx < dayIt.length; kIdx++) {
+        if (dayIt[kIdx].hasPomo) {
+          weekPomosDone += getPomoDone(ddT, dayIt[kIdx].id);
+          weekPomosPossible += getPomoTarget(ddT, dayIt[kIdx].id);
+        }
+      }
     }
     if (tesisPossible > 0) {
       var pctT = Math.round((tesisDone * 100) / tesisPossible);
@@ -1079,6 +1330,15 @@
       bigRow.querySelector('.bf').style.width = pctT + '%';
       bigRow.querySelector('.bp').textContent = formatMins(tesisDone) + ' / ' + formatMins(tesisPossible);
       bars.appendChild(bigRow);
+    }
+    if (weekPomosPossible > 0) {
+      var pctP = Math.round((weekPomosDone * 100) / weekPomosPossible);
+      var pomoRow = document.createElement('div');
+      pomoRow.className = 'bar';
+      pomoRow.innerHTML = '<span class="bl">🍅 Pomodoros</span><span class="bt"><span class="bf"></span></span><span class="bp"></span>';
+      pomoRow.querySelector('.bf').style.width = pctP + '%';
+      pomoRow.querySelector('.bp').textContent = weekPomosDone + '/' + weekPomosPossible;
+      bars.appendChild(pomoRow);
     }
 
     for (var s = 0; s < STAT_ITEMS.length; s++) {
@@ -1284,7 +1544,42 @@
 
   function toggleItem(k, id) {
     var dd = Object.assign({}, dayData(k));
-    dd[id] = !dd[id];
+    var nextVal = !dd[id];
+    dd[id] = nextVal;
+    if (isThesisId(id)) {
+      var target = getPomoTarget(dd, id);
+      dd.pomo = Object.assign({}, dd.pomo || {});
+      dd.pomo[id] = nextVal ? target : 0;
+    }
+    state.days[k] = dd;
+    render();
+    queueSave();
+  }
+
+  function tapPomodoro(k, id, num) {
+    var dd = Object.assign({}, dayData(k));
+    var target = getPomoTarget(dd, id);
+    var cur = getPomoDone(dd, id);
+    var next = (num === cur) ? (num - 1) : num;
+    dd.pomo = Object.assign({}, dd.pomo || {});
+    dd.pomo[id] = Math.max(0, Math.min(target, next));
+    dd[id] = dd.pomo[id] >= target;
+    state.days[k] = dd;
+    render();
+    queueSave();
+  }
+
+  function adjustPomoTarget(k, id, delta) {
+    var dd = Object.assign({}, dayData(k));
+    var curTarget = getPomoTarget(dd, id);
+    var newTarget = Math.max(MIN_POMOS, Math.min(MAX_POMOS, curTarget + delta));
+    if (newTarget === curTarget) return;
+    var curDone = getPomoDone(dd, id);
+    dd.pomoTarget = Object.assign({}, dd.pomoTarget || {});
+    dd.pomoTarget[id] = newTarget;
+    dd.pomo = Object.assign({}, dd.pomo || {});
+    dd.pomo[id] = Math.min(curDone, newTarget);
+    dd[id] = dd.pomo[id] >= newTarget;
     state.days[k] = dd;
     render();
     queueSave();
